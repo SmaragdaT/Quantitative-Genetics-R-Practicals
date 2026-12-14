@@ -13,4 +13,10 @@ multiple generations.
 - Genetic response to selection
 - Simulation of breeding programmes
 
+## Teaching Materials
+
+📖 **[View Practical (HTML)](Response_to_Selection.html)**
+
+💻 **[Download R Markdown (.Rmd)](Response_to_Selection.Rmd)**
+
 **Author:** Dr Smaragda Tsairidou
