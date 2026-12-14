@@ -17,7 +17,7 @@ This repository showcases a collection of hands-on R practical exercises designe
 
 | Exploring-Disease-Data: First steps with exploring and interpreting raw disease data | Beginner |<br>
 | Response-to-Selection: Simulating selective breeding programmes | Intermediate |<br>
-| Multi-Trait-Breeding: Simulating multi-trait selection indices for production, functional traits, and genetic diversity | Advanced |
+| Multi-Trait-Breeding: Simulating selection indices for production, functional traits, and genetic diversity | Advanced |
 
 ## 🎯 Teaching and learning Philosophy
 
