@@ -1,0 +1,591 @@
+---
+title: "Balanced breeding objectives"
+subtitle: "R for Data-Driven Research "
+author: |
+  Dr Smaragda Tsairidou
+
+  Lecturer in Data-Driven Innovation and Genetics
+
+  Royal (Dick) School of Veterinary Studies
+
+  University of Edinburgh
+date: "December 2026"
+output:
+  html_document:
+    theme: flatly
+    toc: true
+    toc_float: true
+    toc_depth: 3
+    number_sections: false
+    code_folding: show
+    highlight: tango
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(
+  echo = TRUE,
+  warning = FALSE,
+  message = FALSE,
+  fig.width = 8,
+  fig.height = 5
+)
+```
+
+<style>
+
+/* Main document */
+
+body {
+  font-family: Arial, sans-serif;
+  font-size: 16px;
+  line-height: 1.7;
+  color: #263746;
+}
+
+/* Main title */
+
+h1.title {
+  color: #17324D;
+  font-weight: 700;
+}
+
+/* Section headings */
+
+h1, h2, h3 {
+  color: #17324D;
+}
+
+h2 {
+  border-bottom: 2px solid #007F86;
+  padding-bottom: 8px;
+}
+
+/* Learning objectives */
+
+.learning-box {
+  background-color: #EAF5F4;
+  border-left: 5px solid #007F86;
+  padding: 18px;
+  margin: 20px 0;
+  border-radius: 5px;
+}
+
+/* Exercises */
+
+.exercise-box {
+  background-color: #F5F7F9;
+  border-left: 5px solid #17324D;
+  padding: 18px;
+  margin: 20px 0;
+  border-radius: 5px;
+}
+
+/* Interpretation */
+
+.interpretation-box {
+  background-color: #FFF8E8;
+  border-left: 5px solid #D69E36;
+  padding: 18px;
+  margin: 20px 0;
+  border-radius: 5px;
+}
+
+</style>
+
+# Introduction
+
+## Simulating Multi-Trait Breeding Programmes: Selection Indices and Genetic Diversity
+
+In this practical, we explore the design of breeding programmes that target multiple traits simultaneously. When traits are genetically correlated, selecting for a single trait results in indirect responses in others.
+
+To manage these trade-offs, multiple traits can be combined using weighted selection indices. This allows breeders to integrate and improve functional traits such as health and welfare alongside production metrics.
+
+<div class="learning-box">
+
+### Learning Objectives
+
+By the end of this practical, you should be able to:
+
+1. Understand the genetic trade-offs between production, fertility, and health traits when traits are correlated.
+
+2. Evaluate how including disease-resistance traits in a selection index balances health outcomes with overall gain.
+
+3. Describe how single-trait selection and inbreeding affect genetic diversity.
+
+</div>
+
+<div class="interpretation-box">
+
+Before running the simulation, consider:
+
+- What are the potential consequences of single-trait selection for animal health, functional performance, and the frequency of deleterious alleles?
+- Through what genetic mechanisms do these trade-offs arise, and how can genetic correlations be used to inform breeding decisions?
+
+</div>
+
+
+# Getting started
+
+## Installing and loading AlphaSimR
+```{r installation, eval=FALSE}
+install.packages("AlphaSimR")
+```
+
+Load the package:
+```{r packages}
+library(AlphaSimR)
+```
+
+For package-specific documentation:
+```{r help, eval=FALSE}
+help(package = "AlphaSimR")
+```
+
+Clean your workspace:
+```{r}
+rm(list = ls())
+```
+
+## Step 1: Simulating a founder population
+
+We begin by simulating the founder population using the `runMacs2()` function from **AlphaSimR**. 
+
+We will simulate a population of 500 individuals with 10 chromosomes, 1000 segregating sites per chromosome, and an effective population size of 100 individuals.
+
+```{r founder-population}
+#set.seed(900)
+founderPop <- runMacs2(nInd = 500, 
+                       nChr = 10,
+                       segSites = 1000,
+                       Ne = 100)
+```
+
+Setting our simulation parameters:
+```{r}
+SP <- SimParam$new(founderPop)
+```
+
+## Step 2: Defining the traits
+
+In this section, we will simulate two traits: milk yield (Trait 1) and fertility (Trait 2).
+
+Both traits are assumed to have an additive polygenic genetic architecture, meaning that they are influenced by many quantitative trait loci (QTL), each contributing to the genetic variation of the trait.
+
+We assume a negative genetic correlation of −0.5 between milk yield and fertility, reflecting the potential genetic antagonism between production and reproductive performance in dairy cattle. 
+
+This means that animals with higher genetic merit for milk yield tend to have lower genetic merit for fertility.
+
+The additive genetic variance is set to 1 for both traits.
+
+```{r simulating traits}
+SP$addTraitA(
+  nQtlPerChr = 100,
+  mean = c(0, 0),
+  var = c(1, 1),
+  corA = matrix(c(
+    1.0, -0.5,
+    -0.5,  1.0),
+    nrow = 2)
+)
+```
+
+## Step 3: Simulate the base population of individuals
+
+In this step, we will define the heritability ($h^2$) for each trait and generate the initial breeding population from our founders.
+
+Here, we set the narrow-sense heritability to 0.3 for the first trait and 0.1 for the second trait: 
+
+```{r}
+SP$setVarE(h2 = c(0.3, 0.1))
+
+pop <- newPop(founderPop)
+```
+
+## Step 4: Storing results
+
+Create a dataframe to record genetic values per generation: 
+
+```{r}
+results <- data.frame(
+  Generation = 0:20,
+  Milk = NA,
+  Fertility = NA
+)
+
+results[1,2] <- mean(gv(pop)[,1])
+results[1,3] <- mean(gv(pop)[,2])
+```
+
+## Step 5: Exploring scenarios
+
+### Case 1: Selection only for milk yield
+
+We have simulated two traits milk yield and fertility, with moderate heritability and negative genetic correlation (-0.5).
+
+We will simulate 20 generations of selection only on milk yield: 
+
+```{r}
+for(gen in 1:20){
+  cat(c("Simulating generation:", gen),"\n")
+  
+  parents <- selectInd(
+    pop,
+    nInd = 50,
+    trait = 1,      # Select only for milk
+    use = "gv"
+  )
+  
+  pop <- randCross(
+    parents,
+    nCrosses = 250,
+    nProgeny = 2
+  )
+  
+  results[gen+1,2] <- mean(gv(pop)[,1])
+  results[gen+1,3] <- mean(gv(pop)[,2])
+}
+```
+
+Plot the Response:
+```{r}
+plot(
+  results$Generation,
+  results$Milk,
+  type = "l",
+  lwd = 2.5,
+  col = "#2B5C8F",
+  xlab = "Generation",
+  ylab = "Mean Genetic Value",
+  ylim = range(c(results$Milk, results$Fertility)),
+  main = "Response to Selection (Milk Yield Only)"
+)
+
+lines(
+  results$Generation,
+  results$Fertility,
+  lwd = 2.5,
+  col = "#D95F02"
+)
+
+legend(
+  "topleft",
+  legend = c("Milk yield", "Fertility"),
+  col = c("#2B5C8F", "#D95F02"),
+  lwd = 2.5,
+  bty = "n"
+)
+```
+<div class="interpretation-box">
+
+Genetic gain in one trait can indirectly cause deterioration in another when the traits are negatively genetically correlated.
+
+</div>
+
+### Case 2: Adding disease resistance to the breeding goal
+
+Here, we will simulate three genetically controlled and correlated traits: milk yield (Trait 1), fertility (Trait 2), and disease resistance (Trait 3). Examples of disease resistance include resistance to mastitis, lameness, or parasites.
+
+We will compare the outcomes of selecting on milk yield alone against selecting on a selection index that includes all three traits. The selection index uses a weighted linear combination of the traits, assuming economic weights of 0.7, 0.15, and 0.15, respectively.
+
+```{r}
+# Reset the founder population and simulation parameters for 3 traits
+founderPop <- runMacs2(nInd = 500, 
+                       nChr = 10,
+                       segSites = 1000,
+                       Ne = 100)
+
+# Initialize SimParam for the new 3-trait scenario
+SP <- SimParam$new(founderPop)
+```
+
+Define your 3 traits, heritabilities, and correlations:
+```{r}
+SP$addTraitA(
+  nQtlPerChr = 100,
+  mean = c(0,0,0),
+  var  = c(1,1,1),
+  corA = matrix(
+    c(
+      1.0, -0.6, -0.4,
+      -0.6,  1.0,  0.3,
+      -0.4,  0.3,  1.0
+    ),
+    nrow = 3,
+    byrow = TRUE
+  )
+)
+
+SP$setVarE(h2 = c(0.30, 0.10, 0.20))
+```
+
+Initial populations and data recording:
+```{r}
+popMilk <- newPop(founderPop)
+popIndex <- newPop(founderPop)
+
+results <- data.frame(
+  Generation = 0:20,
+  MilkOnly_Milk = NA,
+  MilkOnly_Fertility = NA,
+  MilkOnly_Disease = NA,
+  Index_Milk = NA,
+  Index_Fertility = NA,
+  Index_Disease = NA
+)
+
+results[1,2:4] <- colMeans(gv(popMilk))
+results[1,5:7] <- colMeans(gv(popIndex))
+```
+
+Selection for 20 generations:
+```{r}
+for(gen in 1:20){
+  cat(c("Simulating generation:", gen),"\n")
+  
+# Selection on milk yield only
+  milkBV <- gv(popMilk)[,1]
+  
+  sel <- order(milkBV,
+               decreasing = TRUE)[1:50]
+  
+  parents <- popMilk[sel]
+  
+  popMilk <- randCross(
+    parents,
+    nCrosses = 250,
+    nProgeny = 2
+  )
+  
+# Selection index
+  indexBV <- 0.70 * gv(popIndex)[,1] +   # Milk
+    0.15 * gv(popIndex)[,2] +            # Fertility
+    0.15 * gv(popIndex)[,3]              # Disease resistance
+  
+  sel <- order(indexBV,
+               decreasing = TRUE)[1:50]
+  
+  parents <- popIndex[sel]
+  
+  popIndex <- randCross(
+    parents,
+    nCrosses = 250,
+    nProgeny = 2
+  )
+  
+# Store results
+  results[gen+1,2:4] <- colMeans(gv(popMilk))
+  results[gen+1,5:7] <- colMeans(gv(popIndex))
+}
+```
+
+Visualizing results:
+```{r}
+par(mar = c(5, 4, 4, 12), xpd = TRUE)
+
+plot(
+  results$Generation,
+  results$MilkOnly_Milk,
+  type = "l",
+  lwd = 2.5,
+  col = "#2B5C8F",
+  xlab = "Generation",
+  ylab = "Mean Genetic Value",
+  ylim = range(results[,-1], na.rm = TRUE),
+  main = "Comparison of Selection Strategies"
+)
+
+# Scenario 1: Milk-Only Selection (Solid lines)
+lines(results$Generation, results$MilkOnly_Milk, col = "#2B5C8F", lwd = 2.5, lty = 1)
+lines(results$Generation, results$MilkOnly_Fertility, col = "#D95F02", lwd = 2.5, lty = 1)
+lines(results$Generation, results$MilkOnly_Disease, col = "#7570B3", lwd = 2.5, lty = 1)
+
+# Scenario 2: Balanced Index Selection (Dashed lines)
+lines(results$Generation, results$Index_Milk, col = "#2B5C8F", lwd = 2.5, lty = 2)
+lines(results$Generation, results$Index_Disease, col = "#7570B3", lwd = 2.5, lty = 2)
+lines(results$Generation, results$Index_Fertility, col = "#D95F02", lwd = 2.5, lty = 2)
+
+
+legend(
+  x = par("usr")[2] * 1.02, # Position just outside the right edge of the plot
+  y = par("usr")[4],        # Align with the top of the plot area
+  legend = c(
+    "Milk (Milk-only)",
+    "Milk (Balanced Index)",
+    "Fertility (Milk-only)",
+    "Fertility (Balanced Index)",
+    "Disease (Milk-only)",
+    "Disease (Balanced Index)"
+  ),
+  col = c(
+    "#2B5C8F", "#2B5C8F",
+    "#D95F02", "#D95F02",
+    "#7570B3", "#7570B3"
+  ),
+  lty = c(1, 2, 1, 2, 1, 2),
+  lwd = 2.5,
+  bty = "n",               
+  cex = 0.8,               
+  y.intersp = 1.3          
+)
+
+par(mar = c(5, 4, 4, 2) + 0.1, xpd = FALSE)
+
+```
+<div class="interpretation-box">
+
+Comparing the two strategies highlights a trade-off: milk-only selection maximizes milk yield at the expense of declining fertility and health, whereas index selection achieves slightly slower milk gain while improving both fertility and disease resistance. 
+
+Index selection provides a more sustainable breeding strategy by balancing continued production gains with animal health and reproductive performance.
+
+</div>
+
+### Case 3: Loss of genetic diversity in small populations
+
+Small populations face the challenges of genetic drift, inbreeding, and the accumulation of harmful recessive alleles.
+
+We will compare two populations maintained over 40 generations under random mating (no directional selection) to isolate the effect of genetic drift:
+
+- **Large population:** 200 parents selected per generation ($N = 500$ offspring)
+
+- **Small population:** 10 parents selected per generation ($N = 100$ offspring)
+
+```{r}
+founderPop <- runMacs2(nInd = 500, 
+                       nChr = 5,
+                       segSites = 500,
+                       Ne = 100)
+
+SP <- SimParam$new(founderPop)
+
+# Single fitness-related trait
+SP$addTraitA(
+  nQtlPerChr = 100,
+  mean = 0,
+  var = 1
+)
+
+SP$setVarE(h2 = 0.30)
+```
+
+```{r}
+# Initial populations
+largePop <- newPop(founderPop)
+smallPop <- newPop(founderPop)
+
+# Store genetic variance
+results <- data.frame(
+  Generation = 0:40,
+  LargePopulation = NA,
+  SmallPopulation = NA
+)
+results$LargePopulation[1] <- var(gv(largePop)[,1])
+results$SmallPopulation[1] <- var(gv(smallPop)[,1])
+
+for(gen in 1:40){
+cat(c("Simulating generation:", gen),"\n")
+  
+# Large breeding population
+parentsLarge <- selectInd(
+  largePop,
+  nInd = 200,
+  trait = 1,
+  use = "rand"
+  )
+  
+largePop <- randCross(
+  parentsLarge,
+  nCrosses = 250,
+  nProgeny = 2
+  )
+  
+ # Small breeding population
+parentsSmall <- selectInd(
+  smallPop,
+  nInd = 10,
+  trait = 1,
+  use = "rand"
+  )
+  
+smallPop <- randCross(
+  parentsSmall,
+  nCrosses = 25,
+  nProgeny = 2
+  )
+  
+# Store variance
+results$LargePopulation[gen + 1] <- var(gv(largePop)[,1])
+results$SmallPopulation[gen + 1] <- var(gv(smallPop)[,1])
+}
+```
+
+Visualise outcomes: 
+```{r}
+y_range <- range(results[, 2:3], na.rm = TRUE)
+plot_ylim <- c(y_range[1], y_range[2] * 1.15)
+
+plot(results$Generation,
+     results$LargePopulation,
+     type = "l",
+     lwd = 2.5,
+     col = "#2B5C8F",
+     xlab = "Generation",
+     ylab = "Genetic Variance",
+     ylim = plot_ylim,
+     main = "Loss of Genetic Diversity in Small Populations")
+
+lines(results$Generation,
+      results$SmallPopulation,
+      lwd = 2.5,
+      col = "#D95F02")
+
+legend("topright",
+       legend = c(
+         "Large population",
+         "Small population"
+       ),
+       col = c("#2B5C8F", "#D95F02"),
+       lwd = 2.5,
+       bty = "n"
+      )
+```
+
+<div class="interpretation-box">
+
+Considerations:
+
+- Small populations lose genetic diversity more rapidly.
+- Reduced diversity increases inbreeding and the likelihood of deleterious recessive alleles to be expressed. 
+-  Managing effective population size ($N_e$) and mating strategies helps maintain genetic variance and limit the expression of deleterious alleles over the long term.
+
+</div>
+
+
+## References
+
+1. Cameron, N. D. (1997).
+   *Selection Indices and Prediction of Genetic Merit in Animal Breeding*.
+   CAB International.
+
+2. Falconer, D. S., & Mackay, T. F. C. (1996).
+   *Introduction to Quantitative Genetics* (4th ed.).
+   Longman.
+
+3. Gaynor, R. C., Gorjanc, G., & Hickey, J. M. (2021).
+   AlphaSimR: An R package for breeding program simulations.
+   *G3: Genes, Genomes, Genetics, 11*(2), jkaa017.
+   https://doi.org/10.1093/g3journal/jkaa017
+
+4. Lynch, M., & Walsh, B. (1998).
+   *Genetics and Analysis of Quantitative Traits*.
+   Sinauer Associates.
+
+5. Mrode, R. A., & Pocrnic, I. (2023).
+   *Linear Models for the Prediction of the Genetic Merit of Animals* (4th ed.).
+   CABI.
+   
+## R for Data-Driven Research
+
+Teaching materials developed by Dr Smaragda Tsairidou
+
+Royal (Dick) School of Veterinary Studies  
+University of Edinburgh
