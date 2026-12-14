@@ -1,6 +1,6 @@
 # Integrated Breeding Objectives: Production, Functional Traits, and Genetic Diversity
 
-This practical uses AlphaSimR to simulate multi-trait breeding programmes, employing selection indices to explore how genetic correlations impact genetic gain and genetic diversity.
+This practical simulates multi-trait breeding programmes, employing selection indices to explore how genetic correlations impact genetic gain and genetic diversity.
 
 ## Topics Covered
 
