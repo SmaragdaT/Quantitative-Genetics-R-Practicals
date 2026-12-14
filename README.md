@@ -15,7 +15,7 @@ This repository showcases a collection of hands-on R practicals designed to supp
 
 ## 💻 Available Practicals
 
-| Response-to-Selection | Beginner |
+| Response-to-Selection: Simulating Selective Breeding Programmes | Beginner |<br>
 | | name | Intermediate |
 
 ## 🎯 Teaching and learning Philosophy
