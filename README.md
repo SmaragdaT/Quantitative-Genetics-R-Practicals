@@ -16,7 +16,7 @@ This repository showcases a collection of hands-on R practicals designed to supp
 ## 💻 Available Practicals
 
 | Response-to-Selection: Simulating Selective Breeding Programmes | Beginner |<br>
-| Multi-Trait-Breeding: Employing selection indices to explore the impacts of genetic correlations | Intermediate |
+| Multi-Trait-Breeding: Simulating Multi-Trait Selection, Gains and Diversity | Intermediate |
 
 ## 🎯 Teaching and learning Philosophy
 
