@@ -1,4 +1,4 @@
-# Exploring disease data
+# Exploring Disease Data
 
 This practical will guide you through the first steps with exploring and interpreting raw disease data.
 
