@@ -1,5 +1,5 @@
 ---
-title: "Balanced breeding objectives"
+title: "Multi-Trait Breeding Programmes"
 subtitle: "R for Data-Driven Research "
 author: |
   Dr Smaragda Tsairidou
