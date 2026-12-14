@@ -1,6 +1,6 @@
 # Exploring raw disease data
 
-This practical will guide you through the rirst steps with exploring raw disease data.
+This practical will guide you through the first steps with exploring and interpreting raw disease data.
 
 ## Topics Covered
 
@@ -10,5 +10,6 @@ This practical will guide you through the rirst steps with exploring raw disease
 - Interpretation of disease predictions
 
 ## Teaching Materials
+
 
 **Author:** Dr Smaragda Tsairidou
