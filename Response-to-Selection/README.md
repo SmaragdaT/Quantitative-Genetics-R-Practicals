@@ -14,5 +14,3 @@ multiple generations.
 - Simulation of breeding programmes
 
 **Author:** Dr Smaragda Tsairidou
-
-University of Edinburgh
