@@ -167,9 +167,10 @@ form the basis of our simulated population.
 Using the `runMacs2()` function from **AlphaSimR**,
 we simulate a population of 100 individuals with
 5 chromosomes and 100 segregating sites per chromosome,
-and historical effective population size of 100 individuals.
+and effective population size of 100 individuals.
 
 ```{r founder-population}
+#set.seed(123)
 founderPop <- runMacs2(nInd = 100, 
                        nChr = 5,
                        segSites = 100,
@@ -180,12 +181,12 @@ founderPop <- runMacs2(nInd = 100,
 
 ```{r}
 SP <- SimParam$new(founderPop)
-SP$setSexes("yes_sys")
+#SP$setSexes("yes_sys")
 ```
 
 ## Step 3: Defining the genetic architecture of the trait
 
-We simulate a polygenic trait controlled by 100 QTL per chromosome, assuming an additive genetic architecture, a mean genetic value of 10 and an additive genetic variance of 1.
+We simulate a polygenic trait controlled by 500 QTL (100 per chromosome), assuming an additive genetic architecture, a mean genetic value of 10 and an additive genetic variance of 1.
 
 ```{r}
 SP$addTraitA(nQtlPerChr = 100, mean = 10, var = 1)
@@ -193,7 +194,7 @@ SP$addTraitA(nQtlPerChr = 100, mean = 10, var = 1)
 
 ## Step 4: Simulate the base population of individuals
 
-Here we simulate the generation 0 of selection candidates.
+Here, we simulate Generation 0 of selection candidates.
 
 We are assuming a narrow-sense heritability of 0.5 for the trait. 
 
@@ -221,7 +222,7 @@ varP(candPop)
 
 ## Step 6: Use selection functions in AlphaSimR to select parents
 
-Here we will select the 20 best individuals based on their phenotypes
+Here we will select the 20 best individuals based on their phenotypes:
 
 ```{r}
 nSelected = 20
@@ -253,7 +254,7 @@ varP(popSelected)
 ```
 <div class="interpretation-box">
 
-Why the overal mean is higher and the phenotype variance is lower compared to the base population of selection candidates?
+Why is the mean phenotypic value higher and the phenotypic variance lower in the selected population compared with the base population?
 
 Note: Histograms are displayed as probability densities to allow comparison between populations of different sizes. The higher density observed in the selected population reflects the concentration of individuals within a narrower range of phenotypic values, rather than a greater number of individuals.
 
@@ -266,11 +267,11 @@ Cross selected individuals to generate the next generation, assuming a family si
 ```{r}
 newPop = randCross(
   pop = popSelected, 
-  nCrosses = nInd(candPop),
+  nCrosses = 10,
   nProgeny = 10)
 ```
 
-Visualising response to selection:
+Visualising the Response to selection:
 ```{r}
 hist(
   pheno(candPop),
@@ -325,16 +326,16 @@ hist(  gv(newPop),
 meanG(newPop)
 varG(newPop)
 
-# Add tp the plot
-abline(v = meanP(candPop), col = "grey40", lwd = 2, lty = 2)
-abline(v = meanP(newPop), col = "blue", lwd = 2, lty = 2)
+# Add to the plot
+abline(v = meanG(candPop), col = "black", lwd = 2, lty = 2)
+abline(v = meanG(newPop), col = "blue", lwd = 2, lty = 2)
 ```
 
 ## Step 9: Monitoring response to selection over multiple generations
 
 A selective breeding programme typically involves multiple generations of selection. In this practical, we will simulate 20 generations of selection and visualise how the distributions of phenotypic and genetic values shift over time in response to selection.
 
-Creating a dataframe to record phenotypes and genetic values per generation. 
+Create a dataframe to record phenotypes and genetic values per generation. 
 
 ```{r}
 gen = 0
@@ -381,14 +382,12 @@ for(gen in 1:nGen){
 
 ## Visualising response to selection across generations
 
-We use ridgeline density plots to visualise how the distributions of phenotypic values shift across 10 generations of selection.
+We use ridgeline density plots to visualise how the distributions of phenotypic values shift across 20 generations of selection.
 
 ```{r phenotypic-ridgeline}
 library(ggplot2)
 library(ggridges)
 library(gridExtra)
-
-par(mfrow = c(2,1))  
 
 p1 <- ggplot(
   data_cand,
@@ -405,7 +404,7 @@ p1 <- ggplot(
   ) +
   scale_fill_viridis_d(option = "plasma") +
   labs(
-    title = "Response to Selection",
+    title = "Phenotypic Response to Selection",
     x = "Phenotypic Value",
     y = "Generation"
   ) +
@@ -417,6 +416,7 @@ p1 <- ggplot(
 
 p1
 ```
+
 
 And similarly for the genetic values:
 ```{r}
@@ -435,7 +435,7 @@ p2 <- ggplot(
   ) +
   scale_fill_viridis_d(option = "plasma") +
   labs(
-    title = "Response to Selection",
+    title = "Genetic Response to Selection",
     x = "Genetic Value",
     y = "Generation"
   ) +
@@ -444,6 +444,14 @@ p2 <- ggplot(
     legend.position = "none",
     plot.title = element_text(face = "bold", size = 14)
   )
+
+
+x_limits <- range(
+  c(data_cand$phenotype, data_cand$TGV),
+  na.rm = TRUE
+)
+p1 <- p1 + coord_cartesian(xlim = x_limits)
+p2 <- p2 + coord_cartesian(xlim = x_limits)
 
 grid.arrange(p1, p2, ncol = 2)
 
@@ -455,7 +463,7 @@ dev.off()
 ```
 <div class="interpretation-box">
 
-Why the distributions of the genetic values are narrower compared to the desitibutions for phenotypic values?
+Why are the distributions of the genetic values narrower compared to the distributions for phenotypic values?
 
 </div>
 
