@@ -10,7 +10,7 @@ This practical simulates multi-trait breeding programmes, employing selection in
 
 ## Teaching Materials
 
-📖 **[View HTML Practical File](multi-trait-breeding/practical.html)**
+📖 **[View Practical (HTML)](multi-trait-breeding/practical.html)**
 
 💻 **[Download R Markdown (.Rmd)](multi-trait-breeding/practical.Rmd)**
 
