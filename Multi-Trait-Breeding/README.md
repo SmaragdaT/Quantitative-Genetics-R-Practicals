@@ -10,8 +10,8 @@ This practical simulates multi-trait breeding programmes, employing selection in
 
 ## Teaching Materials
 
-📖 **[View Practical (HTML)](multi-trait-breeding.html)**
+📖 **[View Practical (HTML)](Multi-Trait-Breeding.html)**
 
-💻 **[Download R Markdown (.Rmd)](multi-trait-breeding.Rmd)**
+💻 **[Download R Markdown (.Rmd)](Multi-Trait-Breeding.Rmd)**
 
 **Author:** Dr Smaragda Tsairidou
