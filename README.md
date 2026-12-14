@@ -15,7 +15,7 @@ This repository showcases a collection of hands-on R practicals designed to supp
 
 ## 💻 Available Practicals
 
-| | Beginner |<br>
+| Exploring-Disease-Data: First steps with exploring and interpreting raw disease data | Beginner |<br>
 | Response-to-Selection: Simulating Selective Breeding Programmes | Intermediate |<br>
 | Multi-Trait-Breeding: Simulating Multi-Trait Selection, Gains and Diversity | Advanced |
 
