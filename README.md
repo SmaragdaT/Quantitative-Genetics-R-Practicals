@@ -15,7 +15,7 @@ This repository showcases a collection of hands-on R practicals designed to supp
 
 ## 💻 Available Practicals
 
-| | name | Beginner |
+| Response-to-Selection | Beginner |
 | | name | Intermediate |
 
 ## 🎯 Teaching and learning Philosophy
