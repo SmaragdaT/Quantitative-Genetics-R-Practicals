@@ -10,8 +10,8 @@ This practical uses AlphaSimR to simulate multi-trait breeding programmes, emplo
 
 ## Teaching Materials
 
-📖 ** **
+📖 **[View HTML Practical File](multi-trait-breeding/practical.html)**
 
-💻 **Multi-Trait-Breeding/Balanced_breeding_Objectives.Rmd**
+💻 **[Download R Markdown (.Rmd)](multi-trait-breeding/practical.Rmd)**
 
 **Author:** Dr Smaragda Tsairidou
