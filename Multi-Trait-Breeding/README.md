@@ -1,6 +1,6 @@
 # Integrated Breeding Objectives: Production, Functional Traits, and Genetic Diversity
 
-This practical simulates multi-trait breeding programmes, employing selection indices and population simulations to explore how genetic correlations and population size impact genetic gain and long-term genetic diversity.
+This practical simulates multi-trait breeding programmes, employing selection indices to explore how genetic correlations and population size impact genetic gain and long-term genetic diversity.
 
 ## Topics Covered
 
