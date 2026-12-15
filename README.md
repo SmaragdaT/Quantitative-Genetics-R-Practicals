@@ -9,14 +9,14 @@ University of Edinburgh
 
 ## 📚 About This Portfolio
 
-This repository showcases a collection of hands-on R practical exercises designed to support teaching in data science, statistics, genetics and computational research, with an emphasis on reproducible analysis, real-world applications and accessible learning.
+This repository showcases a collection of hands-on R practical exercises designed to support teaching and training in data science, statistics, genetics and computational research, with an emphasis on reproducible analysis, real-world applications and accessible learning.
 
 ---
 
 ## 💻 Available Practicals
 
 | Exploring-Disease-Data: First steps with exploring and interpreting raw disease data | Beginner |<br>
-| Response-to-Selection: Simulating selective breeding programmes | Intermediate |<br>
+| Response-to-Selection: Simulating breeding programmes with phenotypic and genomic selection in AlphaSimR | Intermediate |<br>
 | Multi-Trait-Breeding: Simulating selection indices for production, functional traits, & genetic diversity | Advanced |
 
 ## 🎯 Teaching and learning Philosophy
