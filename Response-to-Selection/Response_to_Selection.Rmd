@@ -97,8 +97,7 @@ h2 {
 ## Response to selection in AlphaSimR
 
 In this practical, we will explore how selection
-based on phenotypic values influences the genetic
-composition and performance of a population.
+influences the genetic composition and performance of a population.We will compare two strategies: phenotypic selection, where parents are chosen on their own performance, and genomic selection, where parents are chosen on genomic estimated breeding values (GEBVs) predicted from SNP markers.
 
 We will use **AlphaSimR**, an R package for
 stochastic simulation of breeding programmes,
@@ -111,11 +110,12 @@ additive genetic architecture.
 
 By the end of this practical, you should be able to:
 
-1. Understand the principles of phenotypic selection.
+1. Understand the principles of phenotypic and genomic selection.
 2. Simulate a population using AlphaSimR.
 3. Apply selection based on phenotypic values.
-4. Evaluate the response to selection.
-5. Interpret the implications for genetic improvement.
+4. Simulate a SNP chip and apply selection based on GEBVs predicted with RR-BLUP.
+5. Evaluate the response to selection, including changes in genetic gain, genetic variance and prediction accuracy.
+6. Interpret the implications for genetic improvement.
 
 </div>
 
@@ -464,6 +464,131 @@ dev.off()
 <div class="interpretation-box">
 
 Why are the distributions of the genetic values narrower compared to the distributions for phenotypic values?
+
+</div>
+
+# Selecting for a single additive trait based on genomic estimated breeding values
+
+In this section we will simulate genomic selection. We simulate a SNP chip and use ridge regression (RR-BLUP) to predict genomic estimated breeding values (GEBVs), then select the parents of the next generation based on those EBVs. 
+
+Each generation, the model is trained on the phenotypes and genotypes of the previous generation and used to predict the EBVs of the current candidates.
+
+Let's start by resetting the initial population:
+```{r}
+founderPop <- runMacs2(nInd = 500, 
+                       nChr = 5,
+                       segSites = 500,
+                       Ne = 100)
+SP <- SimParam$new(founderPop)
+
+SP$addTraitA(
+  nQtlPerChr = 100,
+  mean = 0,
+  var = 1
+  )
+```
+
+Then we will create a SNP chip by taking 100 random segregating sites per chromosome with minor allele frequency ≥ 0.05 in the founders:
+```{r}
+SP$addSnpChip(
+  nSnpPerChr = 100,
+  minSnpFreq = 0.05,      
+  refPop = founderPop
+  )
+```
+
+Then we will perform 20 generations of selection on GEBVs
+```{r}
+SP$setVarE(h2 = 0.5)
+
+# Create the initial training population for RR-BLUP
+trainPop <- newPop(founderPop)
+
+# Generate the first-generation candidates whose EBVs will be predicted by the model trained on trainPop
+candPop <- randCross(trainPop, nCrosses = 50, nProgeny = 10)
+
+nGen = 20
+nSelected <- 50
+
+data_cand <- NULL
+
+for(gen in 1:nGen){ 
+  cat(c("Simulating generation:", gen),"\n")
+  
+  model = RRBLUP(trainPop)
+  
+  # Predict GEBVs for the current candidates (writes the GEBVs into candPop's ebv slot)
+  candPop = setEBV(candPop, model)
+  
+  # Select parents based on EBV
+  popSelected = selectInd(
+    candPop, 
+    nInd = nSelected, 
+    use = "ebv"
+    )
+  
+  # Record
+  data_cand <- rbind(data_cand, data.frame(
+    gen = gen,
+    Id = candPop@id,
+    phenotype = as.vector(pheno(candPop)),
+    TGV = as.vector(gv(candPop)),
+    EBV = as.vector(ebv(candPop)),
+    accuracy = as.vector(cor(ebv(candPop), bv(candPop))
+  )))
+  
+  # This generation becomes the training set for the next one
+  trainPop <- candPop
+  
+  # Cross selected parents to make the next candidates
+  candPop = randCross(
+      pop = popSelected, 
+      nCrosses = 50,
+      nProgeny = 10)
+}
+```
+
+Finally, we will summarise the results by generation and visualise them using ggplot2.
+
+We will plot the genetic gain (mean TGV), the genetic variance, and the prediction accuracy:
+```{r}
+library(ggplot2)
+library(dplyr)
+
+gen_summary <- summarise(
+  group_by(data_cand, gen),
+  meanTGV  = mean(TGV),
+  varTGV   = var(TGV),
+  accuracy = cor(EBV, TGV)
+)
+
+# Genetic gain: mean TGV per generation
+ggplot(gen_summary, aes(gen, meanTGV)) +
+  geom_line(colour = "steelblue", linewidth = 1) +
+  geom_point(colour = "steelblue", size = 3) +
+  labs(title = "Genetic gain under genomic selection",
+    x = "Generation", y = "Mean TGV")
+
+# Genetic variance of TGV
+ggplot(gen_summary, aes(gen, varTGV)) +
+  geom_line(colour = "darkorange", linewidth = 1) +
+  geom_point(colour = "darkorange", size = 3) +
+  labs(title = "Genetic variance",
+    x = "Generation", y = "Variance of TGV")
+
+# Accuracy: correlation between EBV and TGV
+ggplot(gen_summary, aes(gen, accuracy)) +
+  geom_line(colour = "darkgreen", linewidth = 1) +
+  geom_point(colour = "darkgreen", size = 3) +
+  labs(title = "Genomic Prediction accuracy",
+    x = "Generation", y = "Accuracy (cor(EBV, TGV))")
+```
+
+<div class="interpretation-box">
+
+- What happens to the genetic variance (variance of TGV) over the 20 generations? Less variance means less for genomic selection to act on.
+- Selection acts on GEBVs, not on the true genetic values. As variance reduces, the same selection intensity and accuracy produce a smaller gain (think of the the breeder's equation).
+- Accuracy does not remain constant either. How does the correlation between GEBV and TGV change, and why? Think about linkage disequilibrium between the SNPs and the QTL.
 
 </div>
 
