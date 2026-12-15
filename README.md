@@ -16,7 +16,7 @@ This repository showcases a collection of hands-on R practical exercises designe
 ## 💻 Available Practicals
 
 | Exploring-Disease-Data: First steps with exploring and interpreting raw disease data | Beginner |<br>
-| Response-to-Selection: Simulating breeding programmes with phenotypic & genomic selection in AlphaSimR | Intermediate |<br>
+| Response-to-Selection: Simulating breeding programmes with phenotypic & genomic selection | Intermediate |<br>
 | Multi-Trait-Breeding: Simulating selection indices for production, functional traits, & genetic diversity | Advanced |
 
 ## 🎯 Teaching and learning Philosophy
