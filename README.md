@@ -1,4 +1,4 @@
-# Teaching Portfolio | R for Data-Driven Research
+# Quantitative Genetics | Practical R Exercises
 
 **Dr Smaragda Tsairidou**  
 Lecturer in Data-Driven Innovation and Genetics  
