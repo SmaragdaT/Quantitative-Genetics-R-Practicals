@@ -9,7 +9,7 @@ University of Edinburgh
 
 ## 📚 About This Portfolio
 
-This repository showcases a collection of hands-on R practical exercises designed to support teaching and training in data science, statistics, genetics and computational research, with an emphasis on reproducible analysis, real-world applications and accessible learning.
+This repository showcases a collection of hands-on R practical exercises designed to support training in data science, statistics, genetics and computational research, with an emphasis on reproducible analysis, real-world applications and accessible learning.
 
 ---
 
