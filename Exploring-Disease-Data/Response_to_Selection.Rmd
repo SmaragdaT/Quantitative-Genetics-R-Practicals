@@ -1,0 +1,611 @@
+---
+title: "Simulating Response to Selection in a Breeding Programme"
+subtitle: "R for Data-Driven Research "
+author: |
+  Dr Smaragda Tsairidou
+
+  Lecturer in Data-Driven Innovation and Genetics
+
+  Royal (Dick) School of Veterinary Studies
+
+  University of Edinburgh
+date: "14 December 2026"
+output:
+  html_document:
+    theme: flatly
+    toc: true
+    toc_float: true
+    toc_depth: 3
+    number_sections: false
+    code_folding: show
+    highlight: tango
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(
+  echo = TRUE,
+  warning = FALSE,
+  message = FALSE,
+  fig.width = 8,
+  fig.height = 5
+)
+```
+
+<style>
+
+/* Main document */
+
+body {
+  font-family: Arial, sans-serif;
+  font-size: 16px;
+  line-height: 1.7;
+  color: #263746;
+}
+
+/* Main title */
+
+h1.title {
+  color: #17324D;
+  font-weight: 700;
+}
+
+/* Section headings */
+
+h1, h2, h3 {
+  color: #17324D;
+}
+
+h2 {
+  border-bottom: 2px solid #007F86;
+  padding-bottom: 8px;
+}
+
+/* Learning objectives */
+
+.learning-box {
+  background-color: #EAF5F4;
+  border-left: 5px solid #007F86;
+  padding: 18px;
+  margin: 20px 0;
+  border-radius: 5px;
+}
+
+/* Exercises */
+
+.exercise-box {
+  background-color: #F5F7F9;
+  border-left: 5px solid #17324D;
+  padding: 18px;
+  margin: 20px 0;
+  border-radius: 5px;
+}
+
+/* Interpretation */
+
+.interpretation-box {
+  background-color: #FFF8E8;
+  border-left: 5px solid #D69E36;
+  padding: 18px;
+  margin: 20px 0;
+  border-radius: 5px;
+}
+
+</style>
+
+# Introduction
+
+## Response to selection in AlphaSimR
+
+In this practical, we will explore how selection
+influences the genetic composition and performance of a population.We will compare two strategies: phenotypic selection, where parents are chosen on their own performance, and genomic selection, where parents are chosen on genomic estimated breeding values (GEBVs) predicted from SNP markers.
+
+We will use **AlphaSimR**, an R package for
+stochastic simulation of breeding programmes,
+to investigate selection for a single trait with
+additive genetic architecture.
+
+<div class="learning-box">
+
+### Learning Objectives
+
+By the end of this practical, you should be able to:
+
+1. Understand the principles of phenotypic and genomic selection.
+2. Simulate a population using AlphaSimR.
+3. Apply selection based on phenotypic values.
+4. Simulate a SNP chip and apply selection based on GEBVs predicted with RR-BLUP.
+5. Evaluate the response to selection, including changes in genetic gain, genetic variance and prediction accuracy.
+6. Interpret the implications for genetic improvement.
+
+</div>
+
+# Getting started
+
+## Installing and loading AlphaSimR
+```{r installation, eval=FALSE}
+install.packages("AlphaSimR")
+```
+
+Load the package:
+```{r packages}
+library(AlphaSimR)
+```
+
+For package-specific documentation:
+```{r help, eval=FALSE}
+help(package = "AlphaSimR")
+```
+
+Clean your workspace:
+```{r}
+rm(list = ls())
+```
+
+# Selecting for a single additive trait based on phenotypic values
+
+In this section, we will investigate how
+phenotypic selection can generate genetic
+improvement across generations.
+
+<div class="interpretation-box">
+
+Before running the simulation, consider:
+
+- What is the relationship between phenotype and breeding value?
+- How might heritability influence the response to selection?
+- What happens when selection intensity increases?
+
+</div>
+
+# Simulating a founder population
+
+## Step 1: Simulating the founder population
+
+We begin by generating the founder genomes that will
+form the basis of our simulated population.
+
+Using the `runMacs2()` function from **AlphaSimR**,
+we simulate a population of 100 individuals with
+5 chromosomes and 100 segregating sites per chromosome,
+and effective population size of 100 individuals.
+
+```{r founder-population}
+#set.seed(123)
+founderPop <- runMacs2(nInd = 100, 
+                       nChr = 5,
+                       segSites = 100,
+                       Ne = 100)
+```
+
+## Step 2: Setting simulation parameters
+
+```{r}
+SP <- SimParam$new(founderPop)
+#SP$setSexes("yes_sys")
+```
+
+## Step 3: Defining the genetic architecture of the trait
+
+We simulate a polygenic trait controlled by 500 QTL (100 per chromosome), assuming an additive genetic architecture, a mean genetic value of 10 and an additive genetic variance of 1.
+
+```{r}
+SP$addTraitA(nQtlPerChr = 100, mean = 10, var = 1)
+```
+
+## Step 4: Simulate the base population of individuals
+
+Here, we simulate Generation 0 of selection candidates.
+
+We are assuming a narrow-sense heritability of 0.5 for the trait. 
+
+```{r base-population}
+heritability <- 0.5
+SP$setVarE(h2 = heritability)
+
+candPop <- newPop(
+  founderPop,
+  simParam = SP)
+```
+
+## Step 5: Summary statistics of the base population
+
+We calculate the **mean and variance of phenotypic values**
+to assess variation in the base population before selection.
+
+```{r base-population-statistics}
+# Mean phenotypic value
+meanP(candPop)
+
+# Phenotypic variance
+varP(candPop)
+```
+
+## Step 6: Use selection functions in AlphaSimR to select parents
+
+Here we will select the 20 best individuals based on their phenotypes:
+
+```{r}
+nSelected = 20
+
+popSelected = selectInd(pop = candPop, nInd = nSelected, use = "pheno")
+```
+
+## Step 7: Visualising the selection differential
+```{r}
+hist(
+  pheno(candPop),
+  col = adjustcolor("grey", alpha.f = 0.5),
+  ylim = c(0, 1),
+  xlab = "Phenotypic value",
+  main = "",
+  freq = FALSE
+)
+
+# Overlay selected population
+hist(  pheno(popSelected),
+  col = adjustcolor("purple", alpha.f = 0.5),
+  add = TRUE,
+  freq = FALSE
+)
+
+# Summary statistics of selected population
+meanP(popSelected)
+varP(popSelected)
+```
+<div class="interpretation-box">
+
+Why is the mean phenotypic value higher and the phenotypic variance lower in the selected population compared with the base population?
+
+Note: Histograms are displayed as probability densities to allow comparison between populations of different sizes. The higher density observed in the selected population reflects the concentration of individuals within a narrower range of phenotypic values, rather than a greater number of individuals.
+
+</div>
+
+## Step 8: Response to selection
+
+Cross selected individuals to generate the next generation, assuming a family size of 10 offspring per mating.
+
+```{r}
+newPop = randCross(
+  pop = popSelected, 
+  nCrosses = 10,
+  nProgeny = 10)
+```
+
+Visualising the Response to selection:
+```{r}
+hist(
+  pheno(candPop),
+  col = adjustcolor("grey", alpha.f = 0.5),
+  xlab = "Phenotypic value",
+  main = "",
+  freq = FALSE
+)
+
+# Overlay offspring generation
+hist(  pheno(newPop),
+  col = adjustcolor("pink", alpha.f = 0.5),
+  add = TRUE,
+  freq = FALSE
+)
+
+# Summary statistics of selected population
+meanP(newPop)
+varP(newPop)
+
+# Add the means to the plot
+abline(v = meanP(candPop), col = "grey40", lwd = 2, lty = 2)
+abline(v = meanP(newPop), col = "deeppink", lwd = 2, lty = 2)
+```
+
+<div class="interpretation-box">
+
+The dashed lines represent the mean phenotypic values of the base and offspring populations. The difference between these means illustrates the observed phenotypic response to selection.
+
+How do the means compare between the base, selected, and next generation populations? 
+
+</div>
+
+Similarly, for the genetic values:
+```{r}
+hist(
+  gv(candPop),
+  col = adjustcolor("grey", alpha.f = 0.5),
+  xlab = "Genetic value",
+  main = "",
+  freq = FALSE
+)
+
+# Overlay offspring generation
+hist(  gv(newPop),
+  col = adjustcolor("lightblue", alpha.f = 0.5),
+  add = TRUE,
+  freq = FALSE
+)
+
+# Summary statistics of selected population
+meanG(newPop)
+varG(newPop)
+
+# Add to the plot
+abline(v = meanG(candPop), col = "black", lwd = 2, lty = 2)
+abline(v = meanG(newPop), col = "blue", lwd = 2, lty = 2)
+```
+
+## Step 9: Monitoring response to selection over multiple generations
+
+A selective breeding programme typically involves multiple generations of selection. In this practical, we will simulate 20 generations of selection and visualise how the distributions of phenotypic and genetic values shift over time in response to selection.
+
+Create a dataframe to record phenotypes and genetic values per generation. 
+
+```{r}
+gen = 0
+data_cand<-data.frame(
+  gen = gen, 
+  Id = candPop@id, 
+  phenotype = as.vector(candPop@pheno), 
+  TGV = as.vector(gv(candPop))
+  )
+```
+
+```{r}
+nGen = 20
+
+for(gen in 1:nGen){ 
+    cat(c("Simulating generation:", gen),"\n")
+    
+    # Select parents
+    popSelected = selectInd(
+      candPop, 
+      nInd = nSelected, 
+      use = "pheno")
+
+    # Cross to generate offspring
+    candPop = randCross(
+      pop = popSelected, 
+      nCrosses = 10,
+      nProgeny = 10)
+       
+    # Record
+    phenotype = as.vector(candPop@pheno)
+    TGV = as.vector(gv(candPop))
+    
+    df_cand<-data.frame(
+      gen = gen, 
+      Id = candPop@id, 
+      phenotype = as.vector(candPop@pheno), 
+      TGV = as.vector(gv(candPop))
+      )
+    
+    data_cand <- rbind(data_cand, df_cand)
+}
+```
+
+## Visualising response to selection across generations
+
+We use ridgeline density plots to visualise how the distributions of phenotypic values shift across 20 generations of selection.
+
+```{r phenotypic-ridgeline}
+library(ggplot2)
+library(ggridges)
+library(gridExtra)
+
+p1 <- ggplot(
+  data_cand,
+  aes(
+    x = phenotype,
+    y = factor(gen),
+    fill = factor(gen)
+  )
+) +
+  geom_density_ridges(
+    alpha = 0.7,
+    scale = 1.5,
+    colour = "white"
+  ) +
+  scale_fill_viridis_d(option = "plasma") +
+  labs(
+    title = "Phenotypic Response to Selection",
+    x = "Phenotypic Value",
+    y = "Generation"
+  ) +
+  theme_minimal() +
+  theme(
+    legend.position = "none",
+    plot.title = element_text(face = "bold", size = 14)
+  )
+
+p1
+```
+
+
+And similarly for the genetic values:
+```{r}
+p2 <- ggplot(
+  data_cand,
+  aes(
+    x = TGV,
+    y = factor(gen),
+    fill = factor(gen)
+  )
+) +
+  geom_density_ridges(
+    alpha = 0.7,
+    scale = 1.5,
+    colour = "white"
+  ) +
+  scale_fill_viridis_d(option = "plasma") +
+  labs(
+    title = "Genetic Response to Selection",
+    x = "Genetic Value",
+    y = "Generation"
+  ) +
+  theme_minimal() +
+  theme(
+    legend.position = "none",
+    plot.title = element_text(face = "bold", size = 14)
+  )
+
+
+x_limits <- range(
+  c(data_cand$phenotype, data_cand$TGV),
+  na.rm = TRUE
+)
+p1 <- p1 + coord_cartesian(xlim = x_limits)
+p2 <- p2 + coord_cartesian(xlim = x_limits)
+
+grid.arrange(p1, p2, ncol = 2)
+
+# Save file as pdf
+
+pdf("Selection_Response_Plots.pdf", width = 14, height = 7)
+grid.arrange(p1, p2, ncol = 2)
+dev.off()
+```
+<div class="interpretation-box">
+
+Why are the distributions of the genetic values narrower compared to the distributions for phenotypic values?
+
+</div>
+
+# Selecting for a single additive trait based on genomic estimated breeding values
+
+In this section we will simulate genomic selection. We simulate a SNP chip and use ridge regression (RR-BLUP) to predict genomic estimated breeding values (GEBVs), then select the parents of the next generation based on those EBVs. 
+
+Each generation, the model is trained on the phenotypes and genotypes of the previous generation and used to predict the EBVs of the current candidates.
+
+Let's start by resetting the initial population:
+```{r}
+founderPop <- runMacs2(nInd = 500, 
+                       nChr = 5,
+                       segSites = 500,
+                       Ne = 100)
+SP <- SimParam$new(founderPop)
+
+SP$addTraitA(
+  nQtlPerChr = 100,
+  mean = 0,
+  var = 1
+  )
+```
+
+Then we will create a SNP chip by taking 100 random segregating sites per chromosome with minor allele frequency ≥ 0.05 in the founders:
+```{r}
+SP$addSnpChip(
+  nSnpPerChr = 100,
+  minSnpFreq = 0.05,      
+  refPop = founderPop
+  )
+```
+
+Then we will perform 20 generations of selection on GEBVs
+```{r}
+SP$setVarE(h2 = 0.5)
+
+# Create the initial training population for RR-BLUP
+trainPop <- newPop(founderPop)
+
+# Generate the first-generation candidates whose EBVs will be predicted by the model trained on trainPop
+candPop <- randCross(trainPop, nCrosses = 50, nProgeny = 10)
+
+nGen = 20
+nSelected <- 50
+
+data_cand <- NULL
+
+for(gen in 1:nGen){ 
+  cat(c("Simulating generation:", gen),"\n")
+  
+  model = RRBLUP(trainPop)
+  
+  # Predict GEBVs for the current candidates (writes the GEBVs into candPop's ebv slot)
+  candPop = setEBV(candPop, model)
+  
+  # Select parents based on EBV
+  popSelected = selectInd(
+    candPop, 
+    nInd = nSelected, 
+    use = "ebv"
+    )
+  
+  # Record
+  data_cand <- rbind(data_cand, data.frame(
+    gen = gen,
+    Id = candPop@id,
+    phenotype = as.vector(pheno(candPop)),
+    TGV = as.vector(gv(candPop)),
+    EBV = as.vector(ebv(candPop)),
+    accuracy = as.vector(cor(ebv(candPop), bv(candPop))
+  )))
+  
+  # This generation becomes the training set for the next one
+  trainPop <- candPop
+  
+  # Cross selected parents to make the next candidates
+  candPop = randCross(
+      pop = popSelected, 
+      nCrosses = 50,
+      nProgeny = 10)
+}
+```
+
+Finally, we will summarise the results by generation and visualise them using ggplot2.
+
+We will plot the genetic gain (mean TGV), the genetic variance, and the prediction accuracy:
+```{r}
+library(ggplot2)
+library(dplyr)
+
+gen_summary <- summarise(
+  group_by(data_cand, gen),
+  meanTGV  = mean(TGV),
+  varTGV   = var(TGV),
+  accuracy = cor(EBV, TGV)
+)
+
+# Genetic gain: mean TGV per generation
+ggplot(gen_summary, aes(gen, meanTGV)) +
+  geom_line(colour = "steelblue", linewidth = 1) +
+  geom_point(colour = "steelblue", size = 3) +
+  labs(title = "Genetic gain under genomic selection",
+    x = "Generation", y = "Mean TGV")
+
+# Genetic variance of TGV
+ggplot(gen_summary, aes(gen, varTGV)) +
+  geom_line(colour = "darkorange", linewidth = 1) +
+  geom_point(colour = "darkorange", size = 3) +
+  labs(title = "Genetic variance",
+    x = "Generation", y = "Variance of TGV")
+
+# Accuracy: correlation between EBV and TGV
+ggplot(gen_summary, aes(gen, accuracy)) +
+  geom_line(colour = "darkgreen", linewidth = 1) +
+  geom_point(colour = "darkgreen", size = 3) +
+  labs(title = "Genomic Prediction accuracy",
+    x = "Generation", y = "Accuracy (cor(EBV, TGV))")
+```
+
+<div class="interpretation-box">
+
+- What happens to the genetic variance (variance of TGV) over the 20 generations? Less variance means less for genomic selection to act on.
+- Selection acts on GEBVs, not on the true genetic values. As variance reduces, the same selection intensity and accuracy produce a smaller gain (think of the the breeder's equation).
+- Accuracy does not remain constant either. How does the correlation between GEBV and TGV change, and why? Think about linkage disequilibrium between the SNPs and the QTL.
+
+</div>
+
+## References
+
+1. Falconer, D. S., & Mackay, T. F. C. (1996).
+   *Introduction to Quantitative Genetics* (4th ed.).
+   Longman.
+
+2. Gaynor, R. C., Gorjanc, G., & Hickey, J. M. (2021).
+   AlphaSimR: An R package for breeding program simulations.
+   *G3: Genes, Genomes, Genetics, 11*(2), jkaa017.
+   https://doi.org/10.1093/g3journal/jkaa017
+   
+## R for Data-Driven Research
+
+Teaching materials developed by Dr Smaragda Tsairidou
+
+Royal (Dick) School of Veterinary Studies  
+University of Edinburgh
