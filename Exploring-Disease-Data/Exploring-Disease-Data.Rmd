@@ -3,13 +3,7 @@ title: "Exploring Disease Data"
 subtitle: "R for Data-Driven Research "
 author: |
   Dr Smaragda Tsairidou
-
-  Lecturer in Data-Driven Innovation and Genetics
-
-  Royal (Dick) School of Veterinary Studies
-
-  University of Edinburgh
-date: "14 December 2026"
+date: "2026"
 output:
   html_document:
     theme: flatly
@@ -125,6 +119,7 @@ devtools::install_github("SmaragdaT/GenEpi/GenEpiSim")
 
 library(GenEpiSim)
 library(ggplot2)
+library(dplyr)
 ```
 # PART 1 — Exploring and analysing disease data
 
@@ -538,14 +533,12 @@ The simulation parameters define the breeding population and the size of epidemi
 - Group size (group_size): Number of animals per farm in which disease transmission is simulated.
 
 ```{r}
-rm(list = ls())
-
 nSires <- 200 
 Dams_per_sire <- 50
 group_size <- 100
 
-reps <- 5
-gens <- 10
+reps <- 2
+gens <- 2
 ```
 
 Set the genetic parameters:
@@ -685,7 +678,4 @@ Examine your simulation results and consider the following questions:
    
 ## R for Data-Driven Research
 
-Teaching materials developed by Dr Smaragda Tsairidou
-
-Royal (Dick) School of Veterinary Studies  
-University of Edinburgh
+Quantitative Genetics R Practicals | Dr Smaragda Tsairidou
