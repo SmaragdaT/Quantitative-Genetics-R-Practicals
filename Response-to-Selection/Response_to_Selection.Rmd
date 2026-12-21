@@ -3,13 +3,7 @@ title: "Simulating Response to Selection in a Breeding Programme"
 subtitle: "R for Data-Driven Research "
 author: |
   Dr Smaragda Tsairidou
-
-  Lecturer in Data-Driven Innovation and Genetics
-
-  Royal (Dick) School of Veterinary Studies
-
-  University of Edinburgh
-date: "14 December 2026"
+date: "2026"
 output:
   html_document:
     theme: flatly
@@ -605,7 +599,4 @@ ggplot(gen_summary, aes(gen, accuracy)) +
    
 ## R for Data-Driven Research
 
-Teaching materials developed by Dr Smaragda Tsairidou
-
-Royal (Dick) School of Veterinary Studies  
-University of Edinburgh
+Quantitative Genetics R Practicals | Dr Smaragda Tsairidou
