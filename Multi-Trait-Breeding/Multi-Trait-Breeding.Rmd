@@ -3,13 +3,7 @@ title: "Multi-Trait Breeding Programmes"
 subtitle: "R for Data-Driven Research "
 author: |
   Dr Smaragda Tsairidou
-
-  Lecturer in Data-Driven Innovation and Genetics
-
-  Royal (Dick) School of Veterinary Studies
-
-  University of Edinburgh
-date: "December 2026"
+date: "2026"
 output:
   html_document:
     theme: flatly
@@ -585,7 +579,4 @@ Considerations:
    
 ## R for Data-Driven Research
 
-Teaching materials developed by Dr Smaragda Tsairidou
-
-Royal (Dick) School of Veterinary Studies  
-University of Edinburgh
+Quantitative Genetics R Practicals | Dr Smaragda Tsairidou
