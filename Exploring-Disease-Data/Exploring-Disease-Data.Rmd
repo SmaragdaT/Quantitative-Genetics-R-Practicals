@@ -376,10 +376,10 @@ boxplot(data$Infected_5gen,
 Remove an invalid observation:
 ```{r}
 # Identify observations containing 700
-data[data$Infected_5gen == 700, ]
+data[data$Infected_5gen == 500, ]
 
 # Remove the invalid observation
-data <- data[data$Infected_5gen != 700, ]
+data <- data[data$Infected_5gen != 500, ]
 
 # Check the remaining observations
 nrow(data)
