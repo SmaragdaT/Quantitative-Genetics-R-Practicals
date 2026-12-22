@@ -537,8 +537,8 @@ nSires <- 200
 Dams_per_sire <- 50
 group_size <- 100
 
-reps <- 2
-gens <- 2
+reps <- 5
+gens <- 10
 ```
 
 Set the genetic parameters:
