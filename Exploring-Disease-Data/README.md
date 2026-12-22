@@ -14,6 +14,6 @@ This practical will guide you through the first steps with exploring and interpr
 ## Teaching Materials
 📖 **[View Practical (HTML)](.html)**
 
-💻 **[Download R Markdown (.Rmd)]((https://github.com/SmaragdaT/Quantitative-Genetics-R-Practicals/blob/main/Exploring-Disease-Data/Exploring-Disease-Data.Rmd))**
+💻 **[Download R Markdown (.Rmd)](https://github.com/SmaragdaT/Quantitative-Genetics-R-Practicals/blob/main/Exploring-Disease-Data/Exploring-Disease-Data.Rmd)**
 
 **Author:** Dr Smaragda Tsairidou
