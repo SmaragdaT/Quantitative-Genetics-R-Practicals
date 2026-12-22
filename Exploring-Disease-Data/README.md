@@ -12,6 +12,8 @@ This practical will guide you through the first steps with exploring and interpr
 - Interpretation of epidemic severity and transmission potential across generations of genetic selection
 
 ## Teaching Materials
+📖 **[View Practical (HTML)](.html)**
 
+💻 **[Download R Markdown (.Rmd)](.Rmd)**
 
 **Author:** Dr Smaragda Tsairidou
