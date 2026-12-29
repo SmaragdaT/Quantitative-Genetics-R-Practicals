@@ -17,4 +17,4 @@ The practical includes explanations, R code, and hands-on exercises covering dat
 - Genetic selection and epidemic simulations using R
 - Interpretation of epidemic severity and transmission potential across generations of genetic selection
 
-**Author:** Dr Smaragda Tsairidou
+**Author: Dr Smaragda Tsairidou**
