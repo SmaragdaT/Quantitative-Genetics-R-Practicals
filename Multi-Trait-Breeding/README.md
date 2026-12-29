@@ -10,7 +10,7 @@ This practical simulates multi-trait breeding programmes, employing selection in
 
 ## Teaching Materials
 
-[📖 **[View Practical (HTML)](Multi-Trait-Breeding.html)**](https://github.com/SmaragdaT/Quantitative-Genetics-R-Practicals/blob/main/Multi-Trait-Breeding/Multi-Trait-Breeding.html)
+📖 **[View Practical (HTML)](https://smaragdat.github.io/Quantitative-Genetics-R-Practicals/Multi-Trait-Breeding/Multi-Trait-Breeding.html)**
 
 💻 **[Download R Markdown (.Rmd)](Multi-Trait-Breeding.Rmd)**
 
