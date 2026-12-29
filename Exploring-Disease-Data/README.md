@@ -2,11 +2,9 @@
 
 This practical will guide you through the first steps with exploring and interpreting raw disease data.
 
-### Exploring Disease Data
-
 https://smaragdat.github.io/Quantitative-Genetics-R-Practicals/Exploring-Disease-Data/Exploring-Disease-Data.html 
 
-## The practical includes explanations, R code, and exercises for exploring and analysing disease data
+### The practical includes explanations, R code, and exercises for exploring and analysing disease data:
 
 📖 **[View Practical (HTML)](Exploring-Disease-Data.html)**
 
