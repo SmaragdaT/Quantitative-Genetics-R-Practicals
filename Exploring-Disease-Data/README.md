@@ -6,7 +6,11 @@ This practical will guide you through the first steps with exploring and interpr
 
 https://smaragdat.github.io/Quantitative-Genetics-R-Practicals/Exploring-Disease-Data/Exploring-Disease-Data.html 
 
-The practical includes explanations, R code, and exercises for exploring and analysing disease data.
+## The practical includes explanations, R code, and exercises for exploring and analysing disease data
+
+📖 **[View Practical (HTML)](Exploring-Disease-Data.html)**
+
+💻 **[Download R Markdown (.Rmd)](Exploring-Disease-Data.Rmd)**
 
 ## Topics Covered
 
@@ -16,10 +20,5 @@ The practical includes explanations, R code, and exercises for exploring and ana
 - Data visualisation and graphical exploration of epidemiological data
 - Genetic selection and epidemic simulations using R
 - Interpretation of epidemic severity and transmission potential across generations of genetic selection
-
-## Teaching Materials
-📖 **[View Practical (HTML)](Exploring-Disease-Data.html)**
-
-💻 **[Download R Markdown (.Rmd)](Exploring-Disease-Data.Rmd)**
 
 **Author:** Dr Smaragda Tsairidou
