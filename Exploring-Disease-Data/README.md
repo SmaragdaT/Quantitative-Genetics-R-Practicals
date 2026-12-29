@@ -6,7 +6,7 @@ The practical includes explanations, R code, and hands-on exercises covering dat
 
 📖 **[View Practical (HTML)](https://smaragdat.github.io/Quantitative-Genetics-R-Practicals/Exploring-Disease-Data/Exploring-Disease-Data.html)**
 
-💻 **[View R Markdown (.Rmd)](https://github.com/SmaragdaT/Quantitative-Genetics-R-Practicals/blob/main/Exploring-Disease-Data/Exploring-Disease-Data.Rmd)**
+💻 **[Download R Markdown (.Rmd)](https://github.com/SmaragdaT/Quantitative-Genetics-R-Practicals/blob/main/Exploring-Disease-Data/Exploring-Disease-Data.Rmd)**
 
 ## Topics Covered
 
