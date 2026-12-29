@@ -14,4 +14,4 @@ This practical simulates multi-trait breeding programmes, employing selection in
 
 💻 **[Download R Markdown (.Rmd)](Multi-Trait-Breeding.Rmd)**
 
-**Author:** Dr Smaragda Tsairidou
+**Author: Dr Smaragda Tsairidou**
