@@ -19,4 +19,4 @@ This practical uses AlphaSimR to simulate phenotypic and genomic selection and i
 - Loss of genetic variance under selection
 - Simulation of breeding programmes
 
-**Author:** Dr Smaragda Tsairidou
+**Author: Dr Smaragda Tsairidou**
